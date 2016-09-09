@@ -13,5 +13,10 @@ Public APIs defines the data contracts and service interfaces of all iyoudoctor 
 
 All apis are based on google protobuf3 / grpc framewok. All services support both grpc http 2.0 approach and json http1.0/1.1 approach.
 
-# Encryption and authorization
+Document list:
 
+* [Knowledge base API](https://github.com/iyoudoctor/publicapis/wiki/iyoudoctor.doctorbot.v1.knowledge.en) - Provide diseases, drugs and other knowledge entities CRUD APIs
+* [Diagnose and predict API](https://github.com/iyoudoctor/publicapis/wiki/iyoudoctor.doctorbot.v1.analyze.en) - Predict the disease according to the provided user basic info, lab test results etc..
+
+
+# Encryption and authorization
