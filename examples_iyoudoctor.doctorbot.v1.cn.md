@@ -8,7 +8,7 @@ Doctorbot API整合了知识和算法相关的接口，提供了知识检索，�
 
 ### 实体名称/Sug搜索
 
-本接口实现了知识实体的模糊查询，支持全匹配和前缀匹配，支持汉子、拼音以及拼音前缀，支持搜索的实体类型包括：
+本接口实现了知识实体的模糊查询，支持全匹配和前缀匹配，支持汉字、拼音以及拼音前缀，支持搜索的实体类型包括：
 * 症状
 * 疾病
 * 化验
@@ -145,6 +145,202 @@ POST内容
 }
 ```
 
+##化验相关API
+
+化验相关API提供了获取化验样本列表和根据样本名称获取化验项列表的API
+
+### 化验分类查询接口
+
+#### Http
+
+相关参数：
+* `Path`: /doctorbot/v1/knowledge/labitem/category
+* `Method`: __GET__
+
+示例：获取全部的化验分类列表，返回分类名称的列表。
+
+响应结果
+```javascript
+{
+  "names": [
+    "静脉血",
+    "尿液",
+    "创面分泌物",
+    "精液"
+  ]
+}
+
+```
+
+### 化验项查询接口
+
+本接口实现了根据样本对化验项的查询
+
+#### Http
+
+相关参数：
+* `Path`: /doctorbot/v1/knowledge/labitem/search
+* `Method`: __POST__
+* `Content-type`: __application/json__
+
+示例：根据化验样本名称获取包含该样本的化验项名称，从第0个开始返回，共返回10个。
+
+POST内容
+```javascript
+{
+    "categories": [ "静脉血"],           //化验样本
+    "start": 0,
+    "size": 10
+}
+```
+
+响应结果：
+```javascript
+{
+  "labItems": [                         // 化验项列表
+    {
+      "name": "A(AA)",
+      "specimen": "静脉血"
+    },
+    {
+      "name": "EGFR S7681",
+      "specimen": "静脉血"
+    },
+  ],
+  "size": 10,
+  "requestedSize": 10,
+  "totalSize": 1618
+}
+```
+
+##检查相关API
+
+检查相关API提供了获取检查类型列表和根据检查类型获取具体检查项列表的API
+
+### 检查类型查询接口
+
+#### Http
+
+相关参数：
+* `Path`: /doctorbot/v1/knowledge/examitem/category
+* `Method`: __GET__
+
+示例：获取全部的检查类型列表，返回检查类型名称的列表。
+
+响应结果
+```javascript
+{
+  "names": [
+    "针吸细胞学检查",
+    "肺部（高分辨率）CT",
+    "胸部X线平片",
+    "肺功能检查",
+    "胸部（高分辨率）CT",
+    "标准多导睡眠图（PSG）"
+  ]
+}
+
+```
+
+### 检查项查询接口
+
+本接口实现了根据检查类型对检查项的查询
+
+#### Http
+
+相关参数：
+* `Path`: /doctorbot/v1/knowledge/examitem/search
+* `Method`: __POST__
+* `Content-type`: __application/json__
+
+示例：根据检查类型名称获取具体的检查项名称，从第0个开始返回，共返回10个。
+
+POST内容
+```javascript
+{
+    "categories": [ "胸部X线平片"],     //检查类型名称列表
+    "start": 0,
+    "size": 10
+}
+```
+
+响应结果：
+```javascript
+{
+  "examItems": [
+    {
+      "name": "肺纹理增粗",
+      "category": "胸部X线平片"
+    },
+    {
+      "name": "空洞",
+      "category": "胸部X线平片"
+    },
+    {
+      "name": "气胸",
+      "category": "胸部X线平片"
+    }
+  ],
+  "size": 8,
+  "requestedSize": 10,
+  "totalSize": 8
+}
+```
+
+### Wiki接口
+
+本接口用于获取化验, 检查, 疾病, 症状, 药品的百科内容.
+
+#### Http
+
+相关参数:
+* Path: /doctorbot/v1/knowledge/wiki
+* Method: __POST__
+* Content-type: __application/json__
+
+#### 示例
+
+获取药品"板蓝根颗粒" 的百科内容
+
+POST内容
+```javascript
+{
+	"type": "EntityTypeDrug",  //获取药品的百科, 其他可选值: EntityTypeDisease(疾病), EntityTypeSymptom(症状), EntityTypeLabItem(化验指标), EntityTypeExamItem(检查项目)等
+	"name": "板蓝根颗粒"        //获取的实体名称
+}
+```
+响应结果:
+```javascript
+{
+  "wiki": {
+    "sections": [
+      {
+        "key": "化学名"
+      },
+      {
+        "key": "成分",
+        "value": "板蓝根。"
+      },
+      {
+        "key": "剂型"
+      },
+      {
+        "key": "适应症",
+        "value": "清热解毒，凉血利咽。用于肺胃热盛所致的咽喉肿痛、口咽干燥；急性扁桃体炎见上述证候者。"
+      },
+      {
+        "key": "禁忌症",
+        "value": "尚不明确。"
+      },
+      {
+        "key": "注意事项",
+        "value": "1.忌烟酒、辛辣、鱼腥食物。\n2.不宜在服药期间同时服用滋补性中药。\n3.糖尿病患者及有高血压、心脏病、肝病、肾病等慢性病严重者应在医师指导下服用。\n4.儿童、孕妇、哺乳期妇女、年老体弱、脾虚便溏者应在医师指导下服用。\n5.扁桃体有化脓或发热体温超过38.5℃的患者应去医院就诊。\n6.服药3天症状无缓解，应去医院就诊。\n7.对本品过敏者禁用，过敏体质者慎用。\n8.本品性状发生改变时禁止使用。\n9.儿童必须在成人监护下使用。\n10.请将本品放在儿童不能接触的地方。\n11.如正在使用其他药品，使用本品前请咨询医师或药师。"
+      }
+    ]
+  }
+}
+```
+
 ## 分析API
 
 ### 用户分析接口
@@ -158,6 +354,15 @@ POST内容
 * 推荐的用药 - 推荐用户使用的药品
 * 最佳行为引导 - 推荐给用户的最佳行为操作指引
 
+接口中`targets`字符串数组用于表示本次分析的分析目标，定义如下：
+* UserAnalyzeTargetMoreSymptoms - 更多症状
+* UserAnalyzeTargetSuggestedDepartments - 建议的科室
+* UserAnalyzeTargetPredictedDiseases - 预测疾病
+* UserAnalyzeTargetRequiredLabItems - 需要的化验
+* UserAnalyzeTargetRequiredExamItems - 需要的检查
+* UserAnalyzeTargetRecommendedDrugs - 推荐的用药
+* UserAnalyzeTargetBestAction - 最佳行为分析
+
 #### Http
 
 相关参数：
@@ -165,8 +370,20 @@ POST内容
 * `Method`: __POST__
 * `Content-type`: __application/json__
 
+#### POST字段
 
-##### 示例1
+* targets - 分析目标
+* options - 参数选项
+* basicInfo - 用户基本信息
+* symptoms - 用户的症状、体征
+* vitalSign - 用户的生命体征信息
+* diseases - 用户所患疾病
+* labItems - 用户的化验结果
+* examObservations - 用户的检查结果
+
+所有字段的详细定义请参阅API Spec(_未完成_)
+
+#### 示例1
 
 分析一个`男` `1991-10-12出生`表现`头晕` `咳嗽` `畏寒`症状的病人，推荐其适合的药品，给出第0个开始，共10个
 
@@ -229,7 +446,7 @@ POST内容
 }
 ```
 
-##### 示例2
+#### 示例2
 
 分析一个`女` `18岁`表现`咳嗽` `呼吸困难`症状的病人，曾经得过`肺炎`，推荐其适最佳的行为引导
 
@@ -249,6 +466,13 @@ POST内容
         {
             "name": "呼吸困难",
             "state": "SymptomStatePositive"
+        }
+    ],
+    "diseases": [
+        {
+            // 注意：以下两个字段只需要提供一个即可，优先使用icd10
+            "icd10": "J18.901",                  // 疾病ICD10编码：肺炎的ICD编码
+            "name": "肺炎"                        // 疾病名称：肺炎
         }
     ],
     "options": {
@@ -288,5 +512,269 @@ POST内容
             }
         ]
     }
+}
+```
+
+#### 示例3
+
+分析一个`27岁`表现`头晕` `头胀` `心悸`症状的病人，收缩压`118`，舒张压`70`，预测其疾病。
+
+POST内容
+```javascript
+{
+	"targets": [ "UserAnalyzeTargetPredictedDiseases" ],
+	"basicInfo": {
+		"age": {
+			"year": 27
+		}
+	},
+	"symptoms": [
+		{
+			"name": "头晕",
+			"state": "SymptomStatePositive"
+		},
+		{
+			"name": "头胀",
+			"state": "SymptomStatePositive"
+		},
+		{
+			"name": "心悸",
+			"state": "SymptomStatePositive"
+		}
+	],
+	"vitalSign": {
+		"diastolicBloodPressure": 70,
+		"systolicBloodPressure": 118
+	}
+}
+```
+
+响应结果：
+```javascript
+{
+  "predictedDiseases": {
+    "diseases": [
+      {
+        "disease": {
+          "icd10": "I10xx02",
+          "name": "高血压"
+        },
+        "weight": 0.8921934,
+        "evidence": {
+          "symptoms": [
+            {
+              "symptom": {
+                "name": "心悸"
+              },
+              "state": "SymptomStatePositive"
+            },
+            {
+              "symptom": {
+                "name": "头晕"
+              },
+              "state": "SymptomStatePositive"
+            },
+            {
+              "symptom": {
+                "name": "头胀"
+              },
+              "state": "SymptomStatePositive"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+#### 示例4
+
+分析一个`27岁`表现`咳嗽` `气喘`症状的病人，同时检查发现`支气管激发试验阳性`，预测其：更多症状、建议就诊的科室、预测疾病、需要进行的化验、需要进行的检查以及最佳行为。
+
+POST内容
+```javascript
+{
+	"targets": [
+		"UserAnalyzeTargetMoreSymptoms",
+		"UserAnalyzeTargetSuggestedDepartments",
+		"UserAnalyzeTargetPredictedDiseases",
+		"UserAnalyzeTargetRequiredLabItems",
+		"UserAnalyzeTargetRequiredExamItems",
+		"UserAnalyzeTargetBestAction"
+	],
+	"basicInfo": {
+		"age": {
+			"year": 27
+		}
+	},
+	"symptoms": [
+		{
+			"name": "咳嗽",
+			"state": "SymptomStatePositive"
+		},
+		{
+			"name": "气喘",
+			"state": "SymptomStatePositive"
+		}
+	],
+	"examObservations": [
+		{
+			"name": "支气管激发试验阳性",
+			"state": "ExamObservationStatePositive"
+		}
+	]
+}
+```
+
+响应结果
+```javascript
+{
+  "moreSymptoms": {
+    "symptoms": [
+      {
+        "symptom": {
+          "name": "呼吸困难"
+        },
+        "weight": 0.99855804
+      },
+      {
+        "symptom": {
+          "name": "胸闷"
+        },
+        "weight": 0.99855804
+      }
+    ]
+  },
+  "suggestedDepartments": {
+    "departments": [
+      {
+        "name": "呼吸内科",
+        "weight": 1
+      }
+    ]
+  },
+  "predictedDiseases": {
+    "diseases": [
+      {
+        "disease": {
+          "icd10": "J45.901",
+          "name": "支气管哮喘"
+        },
+        "weight": 0.99855804,
+        "evidence": {
+          "symptoms": [
+            {
+              "symptom": {
+                "name": "咳嗽"
+              },
+              "state": "SymptomStatePositive"
+            },
+            {
+              "symptom": {
+                "name": "气喘"
+              },
+              "state": "SymptomStatePositive"
+            }
+          ],
+          "examObservations": [
+            {
+              "observation": {
+                "name": "支气管激发试验阳性"
+              },
+              "state": "ExamObservationStatePositive"
+            }
+          ]
+        }
+      },
+      {
+        "disease": {
+          "icd10": "J04.101",
+          "name": "气管支气管炎"
+        },
+        "weight": 0.7694659,
+        "evidence": {
+          "symptoms": [
+            {
+              "symptom": {
+                "name": "咳嗽"
+              },
+              "state": "SymptomStatePositive"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "requiredLabItems": {
+    "labItems": [
+      {
+        "labItem": {
+          "name": "淋巴细胞百分比",
+          "specimen": "静脉血"
+        },
+        "weight": 0.7694659
+      },
+      {
+        "labItem": {
+          "name": "中性粒细胞百分比",
+          "specimen": "静脉血"
+        },
+        "weight": 0.7694659
+      },
+      {
+        "labItem": {
+          "name": "白细胞计数",
+          "specimen": "静脉血"
+        },
+        "weight": 0.7694659
+      },
+      {
+        "labItem": {
+          "name": "C-反应蛋白",
+          "specimen": "静脉血"
+        },
+        "weight": 0.7694659
+      }
+    ]
+  },
+  "requiredExamItems": {
+    "examItems": [
+      {
+        "examItem": {
+          "name": "胸部X线平片"
+        },
+        "weight": 1.9920448
+      },
+      {
+        "examItem": {
+          "name": "肺功能检查"
+        },
+        "weight": 1.1361582
+      },
+      {
+        "examItem": {
+          "name": "胸部CT平扫"
+        },
+        "weight": 0.9069165
+      }
+    ]
+  },
+  "bestActions": {
+    "actions": [
+      {
+        "action": {
+          "type": "MedicalActionTypeDiagnose",
+          "diagnose": {
+            "disease": {
+              "icd10": "J45.901",
+              "name": "支气管哮喘"
+            }
+          }
+        },
+        "weight": 0.99855804
+      }
+    ]
+  }
 }
 ```
